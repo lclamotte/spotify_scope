@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Scope</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 64px;
+        }
+
+        .top-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .logo h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1DB954;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            border-radius: 500px;
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .nav-link.active {
+            background: #1DB954;
+            color: #fff;
+        }
+
+        .nav-link.active:hover {
+            background: #1ed760;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px 6px 6px;
+            background: #f5f5f5;
+            border-radius: 500px;
+        }
+
+        .user-pill-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+
+        .user-pill-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #ddd;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 500px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            border-color: #333;
+            color: #333;
+        }
+
+        /* Main Layout */
+        .main-container {
+            padding-top: 64px;
+            min-height: 100vh;
+        }
+
+        /* Login Section */
+        .login-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 64px);
+            padding: 40px 20px;
+        }
+
+        .login-card {
+            text-align: center;
+            padding: 60px 80px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .login-card h2 {
+            font-size: 1.75rem;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .login-card p {
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .spotify-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #1DB954;
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 500px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .spotify-btn:hover {
+            background: #1ed760;
+            transform: scale(1.02);
+        }
+
+        .spotify-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* App Layout (after login) */
+        .app-section {
+            display: none;
+        }
+
+        /* Page with Sidebar */
+        .page-with-sidebar {
+            display: flex;
+            min-height: calc(100vh - 64px);
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #fff;
+            border-right: 1px solid #e0e0e0;
+            padding: 24px 0;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+        }
+
+        .sidebar-title {
+            padding: 0 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-link {
+            padding: 12px 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-link:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .sidebar-link.active {
+            background: #f0faf4;
+            color: #1DB954;
+            border-left-color: #1DB954;
+            font-weight: 500;
+        }
+
+        .page-content {
+            flex: 1;
+            padding: 32px 40px;
+            max-width: 1000px;
+        }
+
+        /* Home Page */
+        .home-page {
+            display: none;
+            padding: 40px;
+        }
+
+        .home-page.active {
+            display: block;
+        }
+
+        .home-welcome {
+            max-width: 600px;
+            margin: 80px auto;
+            text-align: center;
+        }
+
+        .home-welcome h2 {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .home-welcome p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Now Playing Section */
+        .player-layout {
+            display: flex;
+            gap: 24px;
+            max-width: 900px;
+            margin: 40px auto 60px;
+            align-items: flex-start;
+        }
+
+        .now-playing-section {
+            flex: 0 0 420px;
+            max-width: 420px;
+        }
+
+        .now-playing-card {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            color: #fff;
+            height: 600px;
+            box-sizing: border-box;
+        }
+
+        /* Lyrics Widget */
+        .lyrics-widget {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        .lyrics-card {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            color: #fff;
+            height: 600px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #lyricsContainer {
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .now-playing-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            color: #1DB954;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .now-playing-header .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #1DB954;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .now-playing-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .now-playing-artwork {
+            width: 280px;
+            height: 280px;
+            border-radius: 12px;
+            background: #333;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            margin-bottom: 24px;
+        }
+
+        .now-playing-info {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .now-playing-track {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .now-playing-artist {
+            font-size: 1rem;
+            color: #b3b3b3;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .now-playing-album {
+            font-size: 0.85rem;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 4px;
+            background: #404040;
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar-wrapper:hover {
+            height: 6px;
+        }
+
+        .progress-bar-wrapper:hover .progress-bar {
+            height: 6px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #1DB954;
+            border-radius: 2px;
+            transition: width 0.1s linear;
+            position: relative;
+        }
+
+        .progress-bar-wrapper:hover .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .progress-times {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        /* Playback Controls */
+        .playback-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            border-radius: 50%;
+        }
+
+        .control-btn svg {
+            fill: #b3b3b3;
+            transition: fill 0.15s ease;
+        }
+
+        .control-btn:hover svg {
+            fill: #fff;
+        }
+
+        .control-btn.active svg {
+            fill: #1DB954;
+        }
+
+        .control-btn.small svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .control-btn.medium svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .play-pause-btn {
+            width: 56px;
+            height: 56px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .play-pause-btn:hover {
+            transform: scale(1.06);
+            background: #fff;
+        }
+
+        .play-pause-btn svg {
+            fill: #000;
+            width: 24px;
+            height: 24px;
+        }
+
+        .play-pause-btn:hover svg {
+            fill: #000;
+        }
+
+        /* Volume Control */
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .volume-control svg {
+            fill: #b3b3b3;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .volume-slider {
+            width: 100px;
+            height: 4px;
+            background: #404040;
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .volume-bar {
+            height: 100%;
+            background: #b3b3b3;
+            border-radius: 2px;
+            transition: background 0.15s ease;
+        }
+
+        .volume-slider:hover .volume-bar {
+            background: #1DB954;
+        }
+
+        .now-playing-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .now-playing-empty svg {
+            width: 64px;
+            height: 64px;
+            fill: #404040;
+            margin-bottom: 16px;
+        }
+
+        .now-playing-empty p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .now-playing-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+        }
+
+        .now-playing-loading .loading-spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0;
+            border-top-color: #1DB954;
+        }
+
+        /* Lyrics Section */
+        .lyrics-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .lyrics-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lyrics-header .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #1DB954;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .lyrics-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #1DB954;
+        }
+
+        .lyrics-source {
+            font-size: 0.7rem;
+            color: #666;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lyrics-source:hover {
+            color: #FFFF64;
+        }
+
+        .lyrics-container {
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            padding-right: 8px;
+        }
+
+        .lyrics-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .lyrics-container::-webkit-scrollbar-track {
+            background: #2a2a2a;
+            border-radius: 2px;
+        }
+
+        .lyrics-container::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 2px;
+        }
+
+        .lyrics-container::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+
+        .lyrics-content {
+            font-size: 1rem;
+            line-height: 2;
+            color: #999;
+            white-space: pre-wrap;
+            text-align: center;
+        }
+
+        .lyrics-line {
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .lyrics-line.active {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: rgba(29, 185, 84, 0.15);
+        }
+
+        .lyrics-line.past {
+            color: #666;
+        }
+
+        .lyrics-error,
+        .lyrics-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+        }
+
+        .lyrics-empty svg,
+        .lyrics-error svg {
+            width: 48px;
+            height: 48px;
+            fill: #404040;
+            margin-bottom: 16px;
+        }
+
+        .lyrics-error p,
+        .lyrics-empty p {
+            margin-bottom: 12px;
+        }
+
+        .lyrics-error a {
+            color: #FFFF64;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .lyrics-error a:hover {
+            text-decoration: underline;
+        }
+
+        .lyrics-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .lyrics-loading .loading-spinner {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 12px;
+            border-width: 2px;
+        }
+
+        .genius-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #FFFF64;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 500px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .genius-link:hover {
+            transform: scale(1.02);
+            background: #fff;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 900px) {
+            .player-layout {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .now-playing-section {
+                flex: none;
+                width: 100%;
+                max-width: 420px;
+            }
+
+            .now-playing-card {
+                height: auto;
+            }
+
+            .lyrics-widget {
+                width: 100%;
+                max-width: 420px;
+            }
+
+            .lyrics-card {
+                height: 400px;
+            }
+        }
+
+        /* Tracks Page */
+        .tracks-page {
+            display: none;
+        }
+
+        .tracks-page.active {
+            display: flex;
+        }
+
+        /* Albums Page */
+        .albums-page {
+            display: none;
+            padding: 40px;
+        }
+
+        .albums-page.active {
+            display: block;
+        }
+
+        /* Artists Page */
+        .artists-page {
+            display: none;
+            padding: 40px;
+        }
+
+        .artists-page.active {
+            display: block;
+        }
+
+        .coming-soon {
+            max-width: 400px;
+            margin: 80px auto;
+            text-align: center;
+            color: #999;
+        }
+
+        .coming-soon h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        /* Sub-pages */
+        .sub-page {
+            display: none;
+        }
+
+        .sub-page.active {
+            display: block;
+        }
+
+        .sub-page-placeholder {
+            text-align: center;
+            padding: 80px 40px;
+            color: #999;
+        }
+
+        .sub-page-placeholder p {
+            font-size: 1rem;
+        }
+
+        /* Top Tracks Content */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .time-range-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .time-range-btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 500px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .time-range-btn:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        .time-range-btn.active {
+            background: #1DB954;
+            border-color: #1DB954;
+            color: #fff;
+        }
+
+        .tracks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .track-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            transition: all 0.2s ease;
+        }
+
+        .track-item:hover {
+            border-color: #ddd;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .track-rank {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #999;
+            width: 32px;
+            text-align: center;
+        }
+
+        .track-image {
+            width: 56px;
+            height: 56px;
+            border-radius: 4px;
+            background: #eee;
+        }
+
+        .track-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            color: #666;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-album {
+            color: #999;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #eee;
+            border-top-color: #1DB954;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            background: #fff5f5;
+            border: 1px solid #ffcccc;
+            padding: 16px;
+            border-radius: 8px;
+            color: #cc4444;
+            text-align: center;
+        }
+
+        /* Playback styles */
+        .track-item {
+            cursor: pointer;
+        }
+
+        .track-item:hover .play-btn {
+            opacity: 1;
+        }
+
+        .track-item.playing {
+            background: #f0faf4;
+            border-color: #1DB954;
+        }
+
+        .track-item.playing .track-name {
+            color: #1DB954;
+        }
+
+        .track-item.playing .track-rank {
+            color: #1DB954;
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1DB954;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .play-btn:hover {
+            background: #1ed760;
+            transform: scale(1.05);
+        }
+
+        .play-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+            margin-left: 2px;
+        }
+
+        .track-item.playing .play-btn {
+            opacity: 1;
+        }
+
+        .track-item.playing .play-btn svg.play-icon {
+            display: none;
+        }
+
+        .track-item.playing .play-btn svg.playing-icon {
+            display: block;
+            margin-left: 0;
+        }
+
+        .play-btn svg.playing-icon {
+            display: none;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: #cc4444;
+        }
+
+        .toast.success {
+            background: #1DB954;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="#1DB954">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                </svg>
+                <h1>Spotify Scope</h1>
+            </div>
+
+            <div class="nav-links" id="navLinks" style="display: none;">
+                <span class="nav-link active" data-page="home">Home</span>
+                <span class="nav-link" data-page="tracks">Tracks</span>
+                <span class="nav-link" data-page="albums">Albums</span>
+                <span class="nav-link" data-page="artists">Artists</span>
+            </div>
+
+            <div class="user-controls" id="userControls" style="display: none;">
+                <div class="user-pill">
+                    <img class="user-pill-avatar" id="userAvatar" src="" alt="Profile">
+                    <span class="user-pill-name" id="userName"></span>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Login Section -->
+        <section class="login-section" id="loginSection">
+            <div class="login-card">
+                <h2>Welcome to Spotify Scope</h2>
+                <p>Connect your Spotify account to explore your listening data</p>
+                <button class="spotify-btn" onclick="loginWithSpotify()">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                    </svg>
+                    Login with Spotify
+                </button>
+            </div>
+        </section>
+
+        <!-- App Section (after login) -->
+        <section class="app-section" id="appSection">
+            <!-- Home Page -->
+            <div class="home-page active" id="homePage">
+                <!-- Player Layout -->
+                <div class="player-layout">
+                    <!-- Now Playing Section -->
+                    <div class="now-playing-section">
+                        <div class="now-playing-card">
+                            <div class="now-playing-header">
+                                <span class="pulse-dot"></span>
+                                <span>Now Playing</span>
+                            </div>
+                            <div id="nowPlayingContent">
+                                <div class="now-playing-loading">
+                                    <div class="loading-spinner"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lyrics Widget (hidden until lyrics found) -->
+                    <div class="lyrics-widget" style="display: none;">
+                        <div class="lyrics-card">
+                            <div class="lyrics-header">
+                                <div class="lyrics-header-left">
+                                    <span class="pulse-dot"></span>
+                                    <span class="lyrics-title">Lyrics</span>
+                                </div>
+                                <a class="lyrics-source" id="geniusLink" href="#" target="_blank" style="display: none;">
+                                    <span>View on Genius</span>
+                                </a>
+                            </div>
+                            <div id="lyricsContainer">
+                                <div class="lyrics-loading">
+                                    <div class="loading-spinner"></div>
+                                    <p>Waiting for playback...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="home-welcome">
+                    <h2>Welcome back!</h2>
+                    <p>Use the navigation above to explore your Spotify listening data. Check out your top tracks, albums, and artists.</p>
+                </div>
+            </div>
+
+            <!-- Tracks Page -->
+            <div class="tracks-page" id="tracksPage">
+                <aside class="sidebar">
+                    <div class="sidebar-title">Tracks</div>
+                    <nav class="sidebar-nav">
+                        <span class="sidebar-link" data-subpage="top-tracks">Top Tracks</span>
+                        <span class="sidebar-link" data-subpage="recently-played">Recently Played</span>
+                        <span class="sidebar-link" data-subpage="saved-tracks">Saved Tracks</span>
+                    </nav>
+                </aside>
+                <div class="page-content">
+                    <!-- Placeholder when no subpage selected -->
+                    <div class="sub-page active" id="tracksPlaceholder">
+                        <div class="sub-page-placeholder">
+                            <p>Select an option from the sidebar to view your tracks.</p>
+                        </div>
+                    </div>
+
+                    <!-- Top Tracks Sub-page -->
+                    <div class="sub-page" id="topTracksPage">
+                        <div class="page-header">
+                            <h2>Your Top Tracks</h2>
+                            <p>Based on your listening history</p>
+                        </div>
+                        <div class="time-range-selector">
+                            <button class="time-range-btn" data-range="short_term">Last 4 Weeks</button>
+                            <button class="time-range-btn active" data-range="medium_term">Last 6 Months</button>
+                            <button class="time-range-btn" data-range="long_term">All Time</button>
+                        </div>
+                        <div class="tracks-list" id="tracksList">
+                            <div class="loading">
+                                <div class="loading-spinner"></div>
+                                <p>Loading your top tracks...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recently Played Sub-page -->
+                    <div class="sub-page" id="recentlyPlayedPage">
+                        <div class="sub-page-placeholder">
+                            <p>Recently Played - Coming soon</p>
+                        </div>
+                    </div>
+
+                    <!-- Saved Tracks Sub-page -->
+                    <div class="sub-page" id="savedTracksPage">
+                        <div class="sub-page-placeholder">
+                            <p>Saved Tracks - Coming soon</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Albums Page -->
+            <div class="albums-page" id="albumsPage">
+                <div class="coming-soon">
+                    <h3>Albums</h3>
+                    <p>Coming soon</p>
+                </div>
+            </div>
+
+            <!-- Artists Page -->
+            <div class="artists-page" id="artistsPage">
+                <div class="coming-soon">
+                    <h3>Artists</h3>
+                    <p>Coming soon</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Configuration
+        const CLIENT_ID = '3b3551226d254135b7a64b8ef1740661';
+        const REDIRECT_URI = 'http://127.0.0.1:8000/index.html';
+        const SCOPES = 'user-read-private user-read-email user-top-read user-read-playback-state user-modify-playback-state user-read-currently-playing';
+
+        // State
+        let accessToken = null;
+        let currentTimeRange = 'medium_term';
+        let currentPage = 'home';
+        let currentSubPage = null;
+        let currentlyPlayingUri = null;
+
+        // Player state
+        let playerState = {
+            isPlaying: false,
+            shuffleState: false,
+            repeatState: 'off', // off, context, track
+            volume: 50,
+            progressMs: 0,
+            durationMs: 0,
+            trackUri: null
+        };
+        let playerPollingInterval = null;
+        let progressInterval = null;
+
+        // Lyrics state
+        let lyricsState = {
+            trackId: null,
+            lyrics: null,
+            linesWithTiming: [],
+            geniusUrl: null,
+            isLoading: false,
+            currentLineIndex: -1
+        };
+
+        // Genius API configuration
+        // Using a CORS proxy for client-side requests
+        const CORS_PROXY = 'https://corsproxy.io/?';
+        const GENIUS_API_URL = 'https://api.genius.com';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+
+            if (code) {
+                await handleCallback(code);
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else {
+                accessToken = localStorage.getItem('spotify_access_token');
+                if (accessToken) {
+                    await initializeApp();
+                }
+            }
+
+            // Set up navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    navigateToPage(e.target.dataset.page);
+                });
+            });
+
+            // Set up sidebar navigation
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    navigateToSubPage(e.target.dataset.subpage);
+                });
+            });
+
+            // Set up time range buttons
+            document.querySelectorAll('.time-range-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    document.querySelectorAll('.time-range-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentTimeRange = e.target.dataset.range;
+                    await loadTopTracks();
+                });
+            });
+        });
+
+        // Navigation
+        function navigateToPage(page) {
+            currentPage = page;
+            currentSubPage = null;
+
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.dataset.page === page);
+            });
+
+            // Hide all pages
+            document.querySelectorAll('.home-page, .tracks-page, .albums-page, .artists-page').forEach(p => {
+                p.classList.remove('active');
+            });
+
+            // Show selected page
+            const pageElement = document.getElementById(page + 'Page');
+            if (pageElement) {
+                pageElement.classList.add('active');
+            }
+
+            // Load now playing when on home page, stop polling when leaving
+            if (page === 'home') {
+                loadNowPlaying();
+            } else {
+                stopPlayerPolling();
+            }
+
+            // Reset sidebar selection for tracks page
+            if (page === 'tracks') {
+                document.querySelectorAll('.sidebar-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                document.querySelectorAll('#tracksPage .sub-page').forEach(sp => {
+                    sp.classList.remove('active');
+                });
+                document.getElementById('tracksPlaceholder').classList.add('active');
+            }
+        }
+
+        function navigateToSubPage(subpage) {
+            currentSubPage = subpage;
+
+            // Update sidebar links
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.toggle('active', link.dataset.subpage === subpage);
+            });
+
+            // Hide all sub-pages
+            document.querySelectorAll('#tracksPage .sub-page').forEach(sp => {
+                sp.classList.remove('active');
+            });
+
+            // Show selected sub-page
+            if (subpage === 'top-tracks') {
+                document.getElementById('topTracksPage').classList.add('active');
+                loadTopTracks();
+            } else if (subpage === 'recently-played') {
+                document.getElementById('recentlyPlayedPage').classList.add('active');
+            } else if (subpage === 'saved-tracks') {
+                document.getElementById('savedTracksPage').classList.add('active');
+            }
+        }
+
+        // PKCE Helpers
+        function generateRandomString(length) {
+            const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            const values = crypto.getRandomValues(new Uint8Array(length));
+            return values.reduce((acc, x) => acc + possible[x % possible.length], '');
+        }
+
+        async function sha256(plain) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(plain);
+            return window.crypto.subtle.digest('SHA-256', data);
+        }
+
+        function base64encode(input) {
+            return btoa(String.fromCharCode(...new Uint8Array(input)))
+                .replace(/=/g, '')
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_');
+        }
+
+        // Login with Spotify using PKCE
+        async function loginWithSpotify() {
+            const codeVerifier = generateRandomString(64);
+            localStorage.setItem('code_verifier', codeVerifier);
+
+            const hashed = await sha256(codeVerifier);
+            const codeChallenge = base64encode(hashed);
+
+            const authUrl = new URL('https://accounts.spotify.com/authorize');
+            authUrl.search = new URLSearchParams({
+                response_type: 'code',
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                code_challenge_method: 'S256',
+                code_challenge: codeChallenge,
+                redirect_uri: REDIRECT_URI,
+            }).toString();
+
+            window.location.href = authUrl.toString();
+        }
+
+        // Handle OAuth callback
+        async function handleCallback(code) {
+            const codeVerifier = localStorage.getItem('code_verifier');
+
+            try {
+                const response = await fetch('https://accounts.spotify.com/api/token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        client_id: CLIENT_ID,
+                        grant_type: 'authorization_code',
+                        code: code,
+                        redirect_uri: REDIRECT_URI,
+                        code_verifier: codeVerifier,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (data.access_token) {
+                    accessToken = data.access_token;
+                    localStorage.setItem('spotify_access_token', accessToken);
+                    localStorage.removeItem('code_verifier');
+                    await initializeApp();
+                } else {
+                    console.error('Token exchange failed:', data);
+                    showError('Failed to authenticate with Spotify');
+                }
+            } catch (error) {
+                console.error('Token exchange error:', error);
+                showError('Failed to authenticate with Spotify');
+            }
+        }
+
+        // Initialize app after login
+        async function initializeApp() {
+            try {
+                const user = await fetchUserProfile();
+                if (user) {
+                    showAppSection(user);
+                }
+            } catch (error) {
+                console.error('Init error:', error);
+                logout();
+            }
+        }
+
+        // Fetch user profile
+        async function fetchUserProfile() {
+            const response = await fetch('https://api.spotify.com/v1/me', {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                },
+            });
+
+            if (response.status === 401) {
+                throw new Error('Token expired');
+            }
+
+            return response.json();
+        }
+
+        // Format milliseconds to mm:ss
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Load full playback state
+        async function loadNowPlaying() {
+            const container = document.getElementById('nowPlayingContent');
+
+            try {
+                // Use /me/player for full playback state including shuffle, repeat, volume
+                const response = await fetch('https://api.spotify.com/v1/me/player', {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) {
+                    throw new Error('Token expired');
+                }
+
+                // 204 means no active device/nothing playing
+                if (response.status === 204) {
+                    stopPlayerPolling();
+                    container.innerHTML = `
+                        <div class="now-playing-empty">
+                            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                            <p>Nothing playing right now</p>
+                            <p style="font-size: 0.8rem; margin-top: 8px; color: #555;">Open Spotify on any device to start listening</p>
+                        </div>
+                    `;
+                    showLyricsWaiting();
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!data || !data.item) {
+                    stopPlayerPolling();
+                    container.innerHTML = `
+                        <div class="now-playing-empty">
+                            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                            <p>Nothing playing right now</p>
+                        </div>
+                    `;
+                    showLyricsWaiting();
+                    return;
+                }
+
+                // Update player state
+                playerState.isPlaying = data.is_playing;
+                playerState.shuffleState = data.shuffle_state;
+                playerState.repeatState = data.repeat_state;
+                playerState.volume = data.device?.volume_percent || 50;
+                playerState.progressMs = data.progress_ms || 0;
+                playerState.durationMs = data.item.duration_ms || 0;
+                playerState.trackUri = data.item.uri;
+                currentlyPlayingUri = data.item.uri;
+
+                const track = data.item;
+                const albumArt = track.album.images[0]?.url || '';
+                const artists = track.artists.map(a => a.name).join(', ');
+                const progressPercent = playerState.durationMs > 0 ? (playerState.progressMs / playerState.durationMs) * 100 : 0;
+
+                container.innerHTML = `
+                    <div class="now-playing-content">
+                        <img class="now-playing-artwork" src="${albumArt}" alt="${escapeHtml(track.album.name)}">
+                        <div class="now-playing-info">
+                            <div class="now-playing-track">${escapeHtml(track.name)}</div>
+                            <div class="now-playing-artist">${escapeHtml(artists)}</div>
+                            <div class="now-playing-album">${escapeHtml(track.album.name)}</div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-container">
+                            <div class="progress-bar-wrapper" onclick="seekToPosition(event)">
+                                <div class="progress-bar" id="progressBar" style="width: ${progressPercent}%"></div>
+                            </div>
+                            <div class="progress-times">
+                                <span id="currentTime">${formatTime(playerState.progressMs)}</span>
+                                <span id="totalTime">${formatTime(playerState.durationMs)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Playback Controls -->
+                        <div class="playback-controls">
+                            <button class="control-btn small ${playerState.shuffleState ? 'active' : ''}" onclick="toggleShuffle()" title="Shuffle">
+                                <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                            </button>
+                            <button class="control-btn medium" onclick="skipToPrevious()" title="Previous">
+                                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                            </button>
+                            <button class="control-btn play-pause-btn" onclick="togglePlayPause()" title="${playerState.isPlaying ? 'Pause' : 'Play'}">
+                                ${playerState.isPlaying
+                                    ? '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>'
+                                    : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+                                }
+                            </button>
+                            <button class="control-btn medium" onclick="skipToNext()" title="Next">
+                                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+                            <button class="control-btn small ${playerState.repeatState !== 'off' ? 'active' : ''}" onclick="toggleRepeat()" title="Repeat ${playerState.repeatState}">
+                                ${playerState.repeatState === 'track'
+                                    ? '<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/><text x="12" y="14.5" text-anchor="middle" font-size="7" fill="currentColor">1</text></svg>'
+                                    : '<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>'
+                                }
+                            </button>
+                        </div>
+
+                        <!-- Volume Control -->
+                        <div class="volume-control">
+                            <svg viewBox="0 0 24 24" onclick="toggleMute()">
+                                ${playerState.volume === 0
+                                    ? '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>'
+                                    : playerState.volume < 50
+                                        ? '<path d="M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/>'
+                                        : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>'
+                                }
+                            </svg>
+                            <div class="volume-slider" onclick="setVolume(event)">
+                                <div class="volume-bar" id="volumeBar" style="width: ${playerState.volume}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Start progress tracking if playing
+                startProgressTracking();
+                // Start polling for updates
+                startPlayerPolling();
+
+                // Fetch lyrics for this track
+                const trackId = track.id;
+                const trackName = track.name;
+                const artistName = track.artists[0]?.name || '';
+                if (lyricsState.trackId !== trackId) {
+                    fetchLyrics(trackId, trackName, artistName);
+                } else {
+                    // Re-render existing lyrics
+                    renderLyrics();
+                }
+
+            } catch (error) {
+                console.error('Error loading now playing:', error);
+                if (error.message === 'Token expired') {
+                    logout();
+                } else {
+                    container.innerHTML = `
+                        <div class="now-playing-empty">
+                            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                            <p>Nothing playing right now</p>
+                        </div>
+                    `;
+                    showLyricsWaiting();
+                }
+            }
+        }
+
+        // Start polling for player updates
+        function startPlayerPolling() {
+            if (playerPollingInterval) return;
+            playerPollingInterval = setInterval(() => {
+                if (currentPage === 'home') {
+                    loadNowPlaying();
+                }
+            }, 5000); // Poll every 5 seconds
+        }
+
+        // Stop polling
+        function stopPlayerPolling() {
+            if (playerPollingInterval) {
+                clearInterval(playerPollingInterval);
+                playerPollingInterval = null;
+            }
+            stopProgressTracking();
+        }
+
+        // Start local progress tracking (smoother than polling)
+        function startProgressTracking() {
+            stopProgressTracking();
+            if (!playerState.isPlaying) return;
+
+            progressInterval = setInterval(() => {
+                if (playerState.isPlaying && playerState.progressMs < playerState.durationMs) {
+                    playerState.progressMs += 1000;
+                    updateProgressUI();
+                }
+            }, 1000);
+        }
+
+        // Stop progress tracking
+        function stopProgressTracking() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        }
+
+        // Update progress bar UI
+        function updateProgressUI() {
+            const progressBar = document.getElementById('progressBar');
+            const currentTime = document.getElementById('currentTime');
+            if (progressBar && currentTime) {
+                const percent = playerState.durationMs > 0 ? (playerState.progressMs / playerState.durationMs) * 100 : 0;
+                progressBar.style.width = `${percent}%`;
+                currentTime.textContent = formatTime(playerState.progressMs);
+            }
+            // Update lyrics scroll position
+            updateLyricsScroll();
+        }
+
+        // Toggle play/pause
+        async function togglePlayPause() {
+            try {
+                const endpoint = playerState.isPlaying
+                    ? 'https://api.spotify.com/v1/me/player/pause'
+                    : 'https://api.spotify.com/v1/me/player/play';
+
+                const response = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+                if (response.status === 404) {
+                    showToast('No active device found', 'error');
+                    return;
+                }
+
+                playerState.isPlaying = !playerState.isPlaying;
+                if (playerState.isPlaying) {
+                    startProgressTracking();
+                } else {
+                    stopProgressTracking();
+                }
+                loadNowPlaying();
+            } catch (error) {
+                console.error('Toggle play/pause error:', error);
+                if (error.message === 'Token expired') logout();
+                else showToast('Failed to toggle playback', 'error');
+            }
+        }
+
+        // Skip to next track
+        async function skipToNext() {
+            try {
+                const response = await fetch('https://api.spotify.com/v1/me/player/next', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+
+                setTimeout(() => loadNowPlaying(), 300);
+            } catch (error) {
+                console.error('Skip next error:', error);
+                if (error.message === 'Token expired') logout();
+                else showToast('Failed to skip track', 'error');
+            }
+        }
+
+        // Skip to previous track
+        async function skipToPrevious() {
+            try {
+                const response = await fetch('https://api.spotify.com/v1/me/player/previous', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+
+                setTimeout(() => loadNowPlaying(), 300);
+            } catch (error) {
+                console.error('Skip previous error:', error);
+                if (error.message === 'Token expired') logout();
+                else showToast('Failed to skip track', 'error');
+            }
+        }
+
+        // Toggle shuffle
+        async function toggleShuffle() {
+            try {
+                const newState = !playerState.shuffleState;
+                const response = await fetch(`https://api.spotify.com/v1/me/player/shuffle?state=${newState}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+
+                playerState.shuffleState = newState;
+                loadNowPlaying();
+                showToast(`Shuffle ${newState ? 'on' : 'off'}`, 'success');
+            } catch (error) {
+                console.error('Toggle shuffle error:', error);
+                if (error.message === 'Token expired') logout();
+                else showToast('Failed to toggle shuffle', 'error');
+            }
+        }
+
+        // Toggle repeat mode
+        async function toggleRepeat() {
+            try {
+                // Cycle: off -> context -> track -> off
+                const states = ['off', 'context', 'track'];
+                const currentIndex = states.indexOf(playerState.repeatState);
+                const newState = states[(currentIndex + 1) % states.length];
+
+                const response = await fetch(`https://api.spotify.com/v1/me/player/repeat?state=${newState}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+
+                playerState.repeatState = newState;
+                loadNowPlaying();
+                const labels = { off: 'off', context: 'all', track: 'one' };
+                showToast(`Repeat ${labels[newState]}`, 'success');
+            } catch (error) {
+                console.error('Toggle repeat error:', error);
+                if (error.message === 'Token expired') logout();
+                else showToast('Failed to toggle repeat', 'error');
+            }
+        }
+
+        // Seek to position
+        async function seekToPosition(event) {
+            try {
+                const wrapper = event.currentTarget;
+                const rect = wrapper.getBoundingClientRect();
+                const percent = (event.clientX - rect.left) / rect.width;
+                const positionMs = Math.floor(percent * playerState.durationMs);
+
+                const response = await fetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${positionMs}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+
+                playerState.progressMs = positionMs;
+                updateProgressUI();
+            } catch (error) {
+                console.error('Seek error:', error);
+                if (error.message === 'Token expired') logout();
+                else showToast('Failed to seek', 'error');
+            }
+        }
+
+        // Set volume
+        async function setVolume(event) {
+            try {
+                const wrapper = event.currentTarget;
+                const rect = wrapper.getBoundingClientRect();
+                const percent = Math.max(0, Math.min(100, Math.floor(((event.clientX - rect.left) / rect.width) * 100)));
+
+                const response = await fetch(`https://api.spotify.com/v1/me/player/volume?volume_percent=${percent}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                if (response.status === 403) {
+                    showToast('Volume control requires Spotify Premium', 'error');
+                    return;
+                }
+
+                playerState.volume = percent;
+                const volumeBar = document.getElementById('volumeBar');
+                if (volumeBar) volumeBar.style.width = `${percent}%`;
+            } catch (error) {
+                console.error('Volume error:', error);
+                if (error.message === 'Token expired') logout();
+            }
+        }
+
+        // Toggle mute
+        async function toggleMute() {
+            const newVolume = playerState.volume > 0 ? 0 : 50;
+            try {
+                const response = await fetch(`https://api.spotify.com/v1/me/player/volume?volume_percent=${newVolume}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (response.status === 401) throw new Error('Token expired');
+                playerState.volume = newVolume;
+                loadNowPlaying();
+            } catch (error) {
+                console.error('Mute error:', error);
+                if (error.message === 'Token expired') logout();
+            }
+        }
+
+        // Fetch lyrics from Genius
+        async function fetchLyrics(trackId, trackName, artistName) {
+            lyricsState.isLoading = true;
+            lyricsState.trackId = trackId;
+            lyricsState.lyrics = null;
+            lyricsState.linesWithTiming = [];
+            lyricsState.geniusUrl = null;
+            lyricsState.currentLineIndex = -1;
+
+            const container = document.getElementById('lyricsContainer');
+            if (!container) return;
+
+            // Show widget with loading state
+            showLyricsWidget();
+            container.innerHTML = `
+                <div class="lyrics-loading">
+                    <div class="loading-spinner"></div>
+                    <p>Searching for lyrics...</p>
+                </div>
+            `;
+
+            try {
+                // Search Genius for the song
+                const searchQuery = `${trackName} ${artistName}`.trim();
+                const searchResult = await searchGenius(searchQuery);
+
+                if (!searchResult) {
+                    renderLyricsError(trackName, artistName);
+                    return;
+                }
+
+                lyricsState.geniusUrl = searchResult.url;
+
+                // Update the Genius link
+                const geniusLink = document.getElementById('geniusLink');
+                if (geniusLink) {
+                    geniusLink.href = searchResult.url;
+                    geniusLink.style.display = 'flex';
+                }
+
+                // Fetch lyrics from the Genius page
+                const lyrics = await fetchGeniusLyrics(searchResult.path);
+
+                if (lyrics) {
+                    lyricsState.lyrics = lyrics;
+                    lyricsState.linesWithTiming = processLyricsForTiming(lyrics, playerState.durationMs);
+                    renderLyrics();
+                } else {
+                    renderLyricsError(trackName, artistName, searchResult.url);
+                }
+
+            } catch (error) {
+                console.error('Error fetching lyrics:', error);
+                renderLyricsError(trackName, artistName);
+            } finally {
+                lyricsState.isLoading = false;
+            }
+        }
+
+        // Search Genius API
+        async function searchGenius(query) {
+            try {
+                // Use Genius search via a CORS proxy
+                const searchUrl = `${CORS_PROXY}${encodeURIComponent(`https://genius.com/api/search/multi?q=${encodeURIComponent(query)}`)}`;
+
+                const response = await fetch(searchUrl);
+                if (!response.ok) throw new Error('Search failed');
+
+                const data = await response.json();
+
+                // Find the first song result
+                const sections = data.response?.sections || [];
+                for (const section of sections) {
+                    if (section.type === 'song' && section.hits?.length > 0) {
+                        const hit = section.hits[0].result;
+                        return {
+                            id: hit.id,
+                            title: hit.title,
+                            artist: hit.primary_artist?.name,
+                            url: hit.url,
+                            path: hit.path
+                        };
+                    }
+                }
+
+                // Also check top_hit
+                const topHit = data.response?.sections?.find(s => s.type === 'top_hit')?.hits?.[0];
+                if (topHit?.type === 'song') {
+                    return {
+                        id: topHit.result.id,
+                        title: topHit.result.title,
+                        artist: topHit.result.primary_artist?.name,
+                        url: topHit.result.url,
+                        path: topHit.result.path
+                    };
+                }
+
+                return null;
+            } catch (error) {
+                console.error('Genius search error:', error);
+                return null;
+            }
+        }
+
+        // Fetch lyrics from Genius song page
+        async function fetchGeniusLyrics(path) {
+            try {
+                const pageUrl = `${CORS_PROXY}${encodeURIComponent(`https://genius.com${path}`)}`;
+                const response = await fetch(pageUrl);
+                if (!response.ok) throw new Error('Failed to fetch page');
+
+                const html = await response.text();
+
+                // Parse lyrics from the page
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // Try different selectors for lyrics containers
+                let lyricsContainers = doc.querySelectorAll('[data-lyrics-container="true"]');
+
+                if (lyricsContainers.length === 0) {
+                    // Fallback to other possible selectors
+                    lyricsContainers = doc.querySelectorAll('.Lyrics__Container-sc-1ynbvzw-1');
+                }
+
+                if (lyricsContainers.length === 0) {
+                    // Another fallback
+                    lyricsContainers = doc.querySelectorAll('[class*="Lyrics__Container"]');
+                }
+
+                if (lyricsContainers.length === 0) {
+                    return null;
+                }
+
+                // Extract text from lyrics containers
+                let lyrics = '';
+                lyricsContainers.forEach(container => {
+                    // Clone to manipulate
+                    const clone = container.cloneNode(true);
+
+                    // Remove annotations
+                    clone.querySelectorAll('a').forEach(a => {
+                        const span = document.createElement('span');
+                        span.textContent = a.textContent;
+                        a.replaceWith(span);
+                    });
+
+                    // Convert <br> to newlines
+                    clone.innerHTML = clone.innerHTML.replace(/<br\s*\/?>/gi, '\n');
+
+                    lyrics += clone.textContent + '\n\n';
+                });
+
+                // Clean up the lyrics
+                lyrics = cleanLyrics(lyrics);
+
+                return lyrics.trim();
+            } catch (error) {
+                console.error('Error fetching Genius lyrics:', error);
+                return null;
+            }
+        }
+
+        // Clean up lyrics by removing metadata
+        function cleanLyrics(lyrics) {
+            // Split into lines
+            let lines = lyrics.split('\n');
+
+            // Filter out common metadata patterns
+            lines = lines.filter(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return true; // Keep empty lines for spacing
+
+                // Remove lines with contributor counts
+                if (/^\d+\s*Contributors?$/i.test(trimmed)) return false;
+
+                // Remove translation headers
+                if (/^Translations?$/i.test(trimmed)) return false;
+
+                // Remove language names that appear as translation options
+                if (/^(Español|Português|Français|Deutsch|Italiano|한국어|日本語|中文|Русский)$/i.test(trimmed)) return false;
+
+                // Remove "Lyrics" suffix lines
+                if (/Lyrics\s*$/i.test(trimmed) && trimmed.length < 100) return false;
+
+                // Remove embed/share buttons text
+                if (/^(Embed|Share|URLCopied|Copy|See .* live|Get tickets)/i.test(trimmed)) return false;
+
+                // Remove "You might also like" sections
+                if (/^You might also like/i.test(trimmed)) return false;
+
+                // Remove contributor numbers at start
+                if (/^\d+$/.test(trimmed)) return false;
+
+                return true;
+            });
+
+            return lines.join('\n');
+        }
+
+        // Process lyrics into lines with estimated timing
+        function processLyricsForTiming(lyrics, durationMs) {
+            const lines = lyrics.split('\n').filter(line => line.trim());
+            const lineCount = lines.length;
+
+            if (lineCount === 0 || durationMs === 0) return [];
+
+            // Estimate timing: distribute lines evenly across song duration
+            // Skip first 5% and last 5% as intro/outro
+            const startMs = durationMs * 0.05;
+            const endMs = durationMs * 0.95;
+            const activeMs = endMs - startMs;
+            const msPerLine = activeMs / lineCount;
+
+            return lines.map((text, index) => ({
+                text: text.trim(),
+                startMs: startMs + (index * msPerLine),
+                endMs: startMs + ((index + 1) * msPerLine),
+                index
+            }));
+        }
+
+        // Render lyrics to the container
+        function renderLyrics() {
+            const container = document.getElementById('lyricsContainer');
+            if (!container) return;
+
+            if (!lyricsState.lyrics || lyricsState.linesWithTiming.length === 0) {
+                hideLyricsWidget();
+                return;
+            }
+
+            // Show the widget
+            showLyricsWidget();
+
+            const linesHtml = lyricsState.linesWithTiming.map((line, index) =>
+                `<div class="lyrics-line" data-index="${index}">${escapeHtml(line.text)}</div>`
+            ).join('');
+
+            container.innerHTML = `
+                <div class="lyrics-container" id="lyricsScroll">
+                    <div class="lyrics-content">
+                        ${linesHtml}
+                    </div>
+                </div>
+            `;
+
+            // Update the Genius link visibility
+            const geniusLink = document.getElementById('geniusLink');
+            if (geniusLink && lyricsState.geniusUrl) {
+                geniusLink.href = lyricsState.geniusUrl;
+                geniusLink.style.display = 'flex';
+            }
+
+            // Initial scroll position
+            updateLyricsScroll();
+        }
+
+        // Show/hide lyrics widget
+        function showLyricsWidget() {
+            const widget = document.querySelector('.lyrics-widget');
+            if (widget) widget.style.display = 'block';
+        }
+
+        function hideLyricsWidget() {
+            const widget = document.querySelector('.lyrics-widget');
+            if (widget) widget.style.display = 'none';
+
+            const geniusLink = document.getElementById('geniusLink');
+            if (geniusLink) geniusLink.style.display = 'none';
+        }
+
+        // Show waiting state for lyrics (hide widget when nothing playing)
+        function showLyricsWaiting() {
+            hideLyricsWidget();
+        }
+
+        // Render lyrics error/not found state - hide the widget
+        function renderLyricsError(trackName, artistName, geniusUrl = null) {
+            hideLyricsWidget();
+        }
+
+        // Update lyrics scroll position based on playback progress
+        function updateLyricsScroll() {
+            if (!lyricsState.linesWithTiming.length) return;
+
+            const scrollContainer = document.getElementById('lyricsScroll');
+            if (!scrollContainer) return;
+
+            const progressMs = playerState.progressMs;
+
+            // Find the current line
+            let currentIndex = -1;
+            for (let i = 0; i < lyricsState.linesWithTiming.length; i++) {
+                const line = lyricsState.linesWithTiming[i];
+                if (progressMs >= line.startMs && progressMs < line.endMs) {
+                    currentIndex = i;
+                    break;
+                }
+            }
+
+            // Only update if the line has changed
+            if (currentIndex === lyricsState.currentLineIndex) return;
+            lyricsState.currentLineIndex = currentIndex;
+
+            // Update line classes and scroll
+            const lines = scrollContainer.querySelectorAll('.lyrics-line');
+            lines.forEach((lineEl, index) => {
+                lineEl.classList.remove('active', 'past');
+                if (index === currentIndex) {
+                    lineEl.classList.add('active');
+                    // Scroll to keep active line in view
+                    const containerHeight = scrollContainer.clientHeight;
+                    const lineTop = lineEl.offsetTop;
+                    const lineHeight = lineEl.offsetHeight;
+                    const scrollTop = lineTop - (containerHeight / 2) + (lineHeight / 2);
+                    scrollContainer.scrollTo({
+                        top: Math.max(0, scrollTop),
+                        behavior: 'smooth'
+                    });
+                } else if (index < currentIndex) {
+                    lineEl.classList.add('past');
+                }
+            });
+        }
+
+        // Load top tracks
+        async function loadTopTracks() {
+            const tracksList = document.getElementById('tracksList');
+            tracksList.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading your top tracks...</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(
+                    `https://api.spotify.com/v1/me/top/tracks?limit=10&time_range=${currentTimeRange}`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${accessToken}`,
+                        },
+                    }
+                );
+
+                if (response.status === 401) {
+                    throw new Error('Token expired');
+                }
+
+                const data = await response.json();
+                displayTracks(data.items);
+            } catch (error) {
+                console.error('Error loading tracks:', error);
+                if (error.message === 'Token expired') {
+                    logout();
+                } else {
+                    tracksList.innerHTML = `<div class="error">Failed to load tracks. Please try again.</div>`;
+                }
+            }
+        }
+
+        // Display tracks
+        function displayTracks(tracks) {
+            const tracksList = document.getElementById('tracksList');
+
+            if (!tracks || tracks.length === 0) {
+                tracksList.innerHTML = `<div class="error">No tracks found for this time period.</div>`;
+                return;
+            }
+
+            tracksList.innerHTML = tracks.map((track, index) => `
+                <div class="track-item${currentlyPlayingUri === track.uri ? ' playing' : ''}" data-uri="${track.uri}" onclick="playTrack('${track.uri}')">
+                    <span class="track-rank">${index + 1}</span>
+                    <img class="track-image" src="${track.album.images[2]?.url || track.album.images[0]?.url || ''}" alt="${escapeHtml(track.album.name)}">
+                    <div class="track-info">
+                        <div class="track-name">${escapeHtml(track.name)}</div>
+                        <div class="track-artist">${escapeHtml(track.artists.map(a => a.name).join(', '))}</div>
+                        <div class="track-album">${escapeHtml(track.album.name)}</div>
+                    </div>
+                    <button class="play-btn" onclick="event.stopPropagation(); playTrack('${track.uri}')">
+                        <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg class="playing-icon" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Play a track
+        async function playTrack(uri) {
+            try {
+                // First, check for available devices
+                const devicesResponse = await fetch('https://api.spotify.com/v1/me/player/devices', {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                    },
+                });
+
+                if (devicesResponse.status === 401) {
+                    throw new Error('Token expired');
+                }
+
+                const devicesData = await devicesResponse.json();
+                const devices = devicesData.devices || [];
+
+                if (devices.length === 0) {
+                    showToast('No active Spotify device found. Open Spotify on any device first.', 'error');
+                    return;
+                }
+
+                // Find active device or use first available
+                const activeDevice = devices.find(d => d.is_active) || devices[0];
+
+                // Start playback
+                const playResponse = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${activeDevice.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        uris: [uri],
+                    }),
+                });
+
+                if (playResponse.status === 401) {
+                    throw new Error('Token expired');
+                }
+
+                if (playResponse.status === 403) {
+                    showToast('Playback requires Spotify Premium', 'error');
+                    return;
+                }
+
+                if (playResponse.status === 404) {
+                    showToast('No active device found. Open Spotify first.', 'error');
+                    return;
+                }
+
+                if (!playResponse.ok && playResponse.status !== 204) {
+                    const errorData = await playResponse.json();
+                    throw new Error(errorData.error?.message || 'Playback failed');
+                }
+
+                // Update UI to show playing state
+                currentlyPlayingUri = uri;
+                document.querySelectorAll('.track-item').forEach(item => {
+                    item.classList.toggle('playing', item.dataset.uri === uri);
+                });
+
+                showToast(`Now playing on ${activeDevice.name}`, 'success');
+
+            } catch (error) {
+                console.error('Playback error:', error);
+                if (error.message === 'Token expired') {
+                    logout();
+                } else {
+                    showToast(error.message || 'Failed to play track', 'error');
+                }
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+
+            // Trigger reflow to restart animation
+            toast.offsetHeight;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show app section
+        function showAppSection(user) {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('appSection').style.display = 'block';
+            document.getElementById('navLinks').style.display = 'flex';
+            document.getElementById('userControls').style.display = 'flex';
+
+            document.getElementById('userName').textContent = user.display_name || 'Spotify User';
+
+            const avatar = document.getElementById('userAvatar');
+            if (user.images && user.images.length > 0) {
+                avatar.src = user.images[0].url;
+            } else {
+                avatar.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23999"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>');
+            }
+
+            navigateToPage('home');
+        }
+
+        // Logout
+        function logout() {
+            accessToken = null;
+            localStorage.removeItem('spotify_access_token');
+            localStorage.removeItem('code_verifier');
+
+            // Stop player polling
+            stopPlayerPolling();
+
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('appSection').style.display = 'none';
+            document.getElementById('navLinks').style.display = 'none';
+            document.getElementById('userControls').style.display = 'none';
+        }
+
+        // Show error
+        function showError(message) {
+            const tracksList = document.getElementById('tracksList');
+            if (tracksList) {
+                tracksList.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+
+</html>
